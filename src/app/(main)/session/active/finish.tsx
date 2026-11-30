@@ -10,11 +10,14 @@ import { formatSeconds } from "@/utils/common/format";
 import { useThemeColor } from "@/hook/use-theme-color";
 import { ArrowRightIcon, CheckCircle2 } from "lucide-react-native";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { useCreateSession } from "@/hook/api/session/use-save-session";
+import { useGetProfileProgress } from "@/hook/api/profile/use-get-profile";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function ActiveFinish() {
+  const queryClient = useQueryClient();
   const router = useRouter();
   const themeColor = useThemeColor();
   const { exercises, exercisesDurations, totalElapsed, endSession } =

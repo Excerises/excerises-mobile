@@ -15,6 +15,8 @@ export interface UserProfile {
   reminder_days: number[];
   reminder_time: string;
   fitness_level: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface User {

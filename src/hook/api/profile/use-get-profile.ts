@@ -18,14 +18,18 @@ export function useGetProfile() {
   return { query };
 }
 
-export function useGetProfileProgress() {
+export function useGetProfileProgress({ enabled }: { enabled?: boolean } = {}) {
   const query = useQuery({
-    queryKey: ['get-profile-progress'],
+    queryKey: ["get-profile-progress"],
     queryFn: async () => {
-      const res= await api.client.get<ApiResponse<ProfileProgressResponse>>('/profile/progress');
+      const res =
+        await api.client.get<ApiResponse<ProfileProgressResponse>>(
+          "/profile/progress",
+        );
       return res.data;
-    }
-  })
+    },
+    enabled: enabled,
+  });
 
-  return { query }
+  return { query };
 }

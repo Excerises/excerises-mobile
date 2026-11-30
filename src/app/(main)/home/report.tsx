@@ -5,12 +5,9 @@ import {
   HomeScreenTitle,
 } from "@/component/screen/main/home-screen";
 import { Button, Text, View } from "@/component/ui";
-import { LinearGauge } from "@/component/visual/gauge/linear-gauge";
-import { bmiCategories } from "@/constant/fitness/bmi-categories";
 import { Fonts } from "@/constant/theme";
 import { useAuth } from "@/context/auth-context";
 import { useThemeColor } from "@/hook/use-theme-color";
-import { getBmiCategory } from "@/utils/fitness/bmi-category";
 import {
   AwardIcon,
   ClockIcon,
@@ -24,7 +21,6 @@ import { ScrollView, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useGetSessions } from "@/hook/api/session/use-get-session";
 import { SessionCard } from "@/component/fitness";
-import { useGetProfileProgress } from "@/hook/api/profile/use-get-profile";
 import { BmiCard } from "@/component/fitness/bmi-card";
 
 function SectionHeader({
@@ -50,34 +46,31 @@ function SectionHeader({
 
 export default function Page() {
   const themeColor = useThemeColor();
-  const { user } = useAuth();
+  const { user, progress } = useAuth();
   const router = useRouter();
   const {
     query: { data: sessionsData },
   } = useGetSessions();
-  const {
-    query: { data: progressData },
-  } = useGetProfileProgress();
 
   const stats = useMemo(
     () => [
       {
         label: "Streaks",
-        value: progressData?.data.streaks || 0,
+        value: progress?.streaks || 0,
         icon: FlameIcon,
       },
       {
         label: "Workouts",
-        value: progressData?.data.workouts || 0,
+        value: progress?.workouts || 0,
         icon: AwardIcon,
       },
       {
         label: "Minutes",
-        value: (progressData?.data.minutes || 0).toFixed(0),
+        value: (progress?.minutes || 0).toFixed(0),
         icon: ClockIcon,
       },
     ],
-    [progressData],
+    [progress],
   );
 
   const bodyStats = useMemo(
