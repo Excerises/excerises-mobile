@@ -14,98 +14,24 @@ import {
   View,
 } from "@/component/ui";
 import { useNewSessionForm } from "@/hook/form/session/use-new-session-form";
-import { useThemeColor } from "@/hook/use-theme-color";
 import { capitalize } from "@/utils/common/text";
-import {
-  ExerciseBodyPart,
-  ExerciseCategory,
-  ExerciseEquipment,
-  ExerciseTarget,
-} from "@/../type/entity/exercise";
 import { useRouter } from "expo-router";
 import { ScrollView } from "react-native";
-
-const bodyPartOptions: { label: string; value: string }[] = (
-  [
-    "waist",
-    "shoulders",
-    "upper legs",
-    "upper arms",
-    "lower arms",
-    "lower legs",
-    "back",
-    "chest",
-    "neck",
-    "cardio",
-  ] satisfies ExerciseBodyPart[]
-).map((v) => ({ label: capitalize(v), value: v }));
-
-const equipmentOptions: { label: string; value: string }[] = (
-  [
-    "assisted",
-    "barbell",
-    "rope",
-    "body weight",
-    "medicine ball",
-    "cable",
-    "leverage machine",
-    "assisted (towel)",
-    "stability ball",
-    "dumbbell",
-    "ez barbell",
-    "kettlebell",
-    "body weight (with resistance band)",
-    "olympic barbell",
-    "weighted",
-    "bosu ball",
-    "sled machine",
-    "smith machine",
-    "wheel roller",
-    "trap bar",
-    "band",
-  ] satisfies ExerciseEquipment[]
-).map((v) => ({ label: capitalize(v), value: v }));
-
-const targetOptions: { label: string; value: string }[] = (
-  [
-    "abs",
-    "delts",
-    "glutes",
-    "quads",
-    "forearms",
-    "biceps",
-    "calves",
-    "triceps",
-    "hamstrings",
-    "upper back",
-    "pectorals",
-    "lats",
-    "adductors",
-    "traps",
-    "serratus anterior",
-    "levator scapulae",
-    "spine",
-    "cardiovascular system",
-    "abductors",
-  ] satisfies ExerciseTarget[]
-).map((v) => ({ label: capitalize(v), value: v }));
-
-const categoryOptions: { label: string; value: string }[] = (
-  [
-    "strength",
-    "cardio",
-    "balance",
-    "rehabilitation",
-    "mobility",
-    "plyometrics",
-    "stretching",
-  ] satisfies ExerciseCategory[]
-).map((v) => ({ label: capitalize(v), value: v }));
+import {
+  bodyParts,
+  categories,
+  categoriesByBodyPart,
+  equipments,
+  equipmentsByBodyPart,
+  targets,
+  targetsByBodyPart,
+} from "@/constant/fitness/exercise";
+import { ExerciseBodyPart } from "../../../../type/entity";
+import { useEffect, useState } from "react";
 
 export default function NewSession() {
   const router = useRouter();
-  const themeColor = useThemeColor();
-  const { control, handleSubmit } = useNewSessionForm();
+  const { control, handleSubmit, setValues } = useNewSessionForm();
 
   const onSubmit = handleSubmit((values) => {
     router.push({
@@ -118,6 +44,28 @@ export default function NewSession() {
       },
     });
   });
+
+  const [bodyPart, setBodyPart] = useState("");
+  const bodyPartOptions: { label: string; value: string }[] = bodyParts.map(
+    (v) => ({ label: capitalize(v), value: v }),
+  );
+  const equipmentOptions: { label: string; value: string }[] = (
+    bodyPart ? equipmentsByBodyPart[bodyPart as ExerciseBodyPart] : equipments
+  ).map((v) => ({ label: capitalize(v), value: v }));
+  const targetOptions: { label: string; value: string }[] = (
+    bodyPart ? targetsByBodyPart[bodyPart as ExerciseBodyPart] : targets
+  ).map((v) => ({ label: capitalize(v), value: v }));
+  const categoryOptions: { label: string; value: string }[] = (
+    bodyPart ? categoriesByBodyPart[bodyPart as ExerciseBodyPart] : categories
+  ).map((v) => ({ label: capitalize(v), value: v }));
+
+  useEffect(() => {
+    setValues({
+      equipment: "",
+      target: "",
+      category: "",
+    });
+  }, [bodyPart]);
 
   return (
     <HomeScreen title={<HomeScreenTitle>New Session</HomeScreenTitle>} canBack>
@@ -138,7 +86,13 @@ export default function NewSession() {
             label="Body Part"
             required
             render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select
+                value={field.value}
+                onValueChange={(v) => {
+                  setBodyPart(v as string);
+                  field.onChange(v);
+                }}
+              >
                 <SelectTrigger>
                   <SelectInput
                     value={
@@ -160,12 +114,38 @@ export default function NewSession() {
 
           <FormControl
             control={control}
+            name="target"
+            label="Target Muscle"
+            required
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger disabled={!bodyPart}>
+                  <SelectInput
+                    value={
+                      targetOptions.find((v) => v.value == field.value)?.label
+                    }
+                    placeholder="Select target muscle"
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  {targetOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      <Text>{option.label}</Text>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+
+          <FormControl
+            control={control}
             name="equipment"
             label="Equipment"
             required
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger>
+                <SelectTrigger disabled={!bodyPart}>
                   <SelectInput
                     value={
                       equipmentOptions.find((v) => v.value == field.value)
@@ -187,38 +167,12 @@ export default function NewSession() {
 
           <FormControl
             control={control}
-            name="target"
-            label="Target Muscle"
-            required
-            render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger>
-                  <SelectInput
-                    value={
-                      targetOptions.find((v) => v.value == field.value)?.label
-                    }
-                    placeholder="Select target muscle"
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  {targetOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      <Text>{option.label}</Text>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          />
-
-          <FormControl
-            control={control}
             name="category"
             label="Category"
             required
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger>
+                <SelectTrigger disabled={!bodyPart}>
                   <SelectInput
                     value={
                       categoryOptions.find((v) => v.value == field.value)?.label

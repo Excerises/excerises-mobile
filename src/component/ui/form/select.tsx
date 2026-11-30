@@ -63,7 +63,13 @@ export function Select<T = unknown>({
   );
 }
 
-export function SelectTrigger({ children }: { children?: ReactNode }) {
+export function SelectTrigger({
+  children,
+  disabled,
+}: {
+  children?: ReactNode;
+  disabled?: boolean;
+}) {
   const { setShow, show } = useSelect();
 
   function toggleShow() {
@@ -71,8 +77,11 @@ export function SelectTrigger({ children }: { children?: ReactNode }) {
   }
 
   return (
-    <Pressable onPress={toggleShow}>
-      <View variant="ghost" style={{ pointerEvents: "none" }}>
+    <Pressable onPress={toggleShow} disabled={disabled}>
+      <View
+        variant="ghost"
+        style={{ pointerEvents: "none", opacity: disabled ? 0.7 : 1 }}
+      >
         {children}
       </View>
     </Pressable>
