@@ -42,7 +42,6 @@ export function useLogout() {
         token_type: "bearer",
       });
       setUser(null);
-      router.replace("/login");
     },
   });
 
